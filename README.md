@@ -11,7 +11,7 @@ Live site: https://darkchocolate17.github.io/malz-website/
 - `assets/js/main.js` – content, interactions, scroll effects
 - `assets/js/bottle3d.js` – the interactive 3D bottle in the hero (three.js, loaded from jsDelivr after the page loads; falls back to a photo)
 - `assets/js/icons.js` – inline icons (Lucide, plus custom neck/shoulder icons)
-- `assets/img/web/` – images and the promo video
+- `assets/img/web/` – images
 
 No build step: it is plain HTML, CSS and JavaScript.
 

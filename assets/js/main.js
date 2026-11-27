@@ -23,38 +23,44 @@
     ['dumbbell', 'Muscle pain', 'After a long day'],
     ['person-standing', 'Body pain', 'Whole-body ache']
   ];
-  const products = [
-    { img: 'balm.webp', name: 'MALZ Liquid Balm', size: '7 ml roll-on', mrp: 225, one: 150, two: 225, w: 122, h: 509 },
-    { img: 'dishwash.webp', name: 'MALZ Dish Wash', size: '500 ml', mrp: 150, one: 125, two: 225, w: 225, h: 546 },
-    { img: 'toothpowder.webp', name: 'MALZ Tooth Powder', size: '50 g charcoal', mrp: 150, one: 125, two: 225, w: 237, h: 436 }
-  ];
-  const combos = [
-    { imgs: ['balm.webp', 'dishwash.webp'], name: 'Liquid Balm + Dish Wash', was: 275, now: 250 },
-    { imgs: ['dishwash.webp', 'toothpowder.webp'], name: 'Dish Wash + Tooth Powder', was: 275, now: 250 },
-    { imgs: ['balm.webp', 'dishwash.webp', 'toothpowder.webp'], name: 'Balm + Dish Wash + Tooth Powder', was: 400, now: 350 }
+  // MALZ Liquid Balm only. Prices from the label (MRP ₹225) and the introductory offer (1 @ ₹150, 2 @ ₹225).
+  const product = { img: 'balm.webp', name: 'MALZ Liquid Balm', size: '7 ml roll-on', mrp: 225, one: 150, two: 225, w: 122, h: 509 };
+  const offers = [
+    { qty: 1, name: '1 × MALZ Liquid Balm', sub: '7 ml roll-on', was: 225, now: 150 },
+    { qty: 2, name: '2 × MALZ Liquid Balm', sub: 'Best value: ₹112.50 each', was: 450, now: 225 }
   ];
 
   $('#grid9').innerHTML = relief.map(([ic, t, s], i) =>
     `<div class="rcard rv" style="--i:${i}"><span class="ic"><i data-lucide="${ic}"></i></span><div><b>${esc(t)}</b><small>${esc(s)}</small></div></div>`).join('');
 
-  $('#cards').innerHTML = products.map((p, i) => `
-    <article class="pcard rv" style="--i:${i}" data-tilt>
-      <div class="pimg"><span class="tag">${esc(p.size)}</span><img src="${IMG + p.img}" alt="${esc(p.name)}" width="${p.w}" height="${p.h}" loading="lazy"></div>
-      <h3>${esc(p.name)}</h3>
-      <p class="mrp">M.R.P <s>₹${p.mrp}</s> · Special offer rate</p>
-      <div class="prices">
-        <div>Buy 1<b>₹<span data-count="${p.one}">${p.one}</span></b></div>
-        <div>Buy 2<b>₹<span data-count="${p.two}">${p.two}</span></b></div>
+  const p = product;
+  $('#cards').innerHTML = `
+    <article class="pcard feature rv" data-tilt=".35">
+      <div class="pimg"><span class="tag">${esc(p.size)}</span><img src="${IMG + p.img}" alt="${esc(p.name)} ${esc(p.size)} bottle" width="${p.w}" height="${p.h}" loading="lazy" decoding="async"></div>
+      <div class="pinfo">
+        <p class="kicker">Proprietary herbal product</p>
+        <h3>${esc(p.name)}</h3>
+        <p class="mrp">M.R.P <s>₹${p.mrp}</s> · Introductory offer</p>
+        <ul class="pfeat">
+          <li><i data-lucide="droplets"></i>7 ml pocket-size roll-on</li>
+          <li><i data-lucide="leaf"></i>Menthol, Thymol &amp; Camphor base</li>
+          <li><i data-lucide="snowflake"></i>For cold, headache &amp; body pain</li>
+          <li><i data-lucide="users"></i>A handy balm for the whole family</li>
+        </ul>
+        <div class="prices">
+          <div>Buy 1<b>₹<span data-count="${p.one}">${p.one}</span></b></div>
+          <div>Buy 2<b>₹<span data-count="${p.two}">${p.two}</span></b></div>
+        </div>
+        <a class="btn mag" href="#" data-wa="Hi MALZ, I would like to order ${esc(p.name)}."><i data-lucide="message-circle"></i>Order on WhatsApp</a>
       </div>
-      <a class="btn mag" href="#" data-wa="Hi MALZ, I would like to order ${esc(p.name)}."><i data-lucide="message-circle"></i>Order on WhatsApp</a>
-    </article>`).join('');
+    </article>`;
 
-  $('#combos').innerHTML = combos.map((c, i) => `
+  $('#combos').innerHTML = offers.map((c, i) => `
     <div class="combo rv" style="--i:${i}">
-      <div class="imgs">${c.imgs.map(s => `<img src="${IMG + s}" alt="" loading="lazy">`).join('')}</div>
-      <div class="txt"><b>${esc(c.name)}</b><span class="was">₹${c.was}</span></div>
+      <div class="imgs">${Array.from({ length: c.qty }, () => `<img src="${IMG}balm.webp" alt="" width="122" height="509" loading="lazy" decoding="async">`).join('')}</div>
+      <div class="txt"><b>${esc(c.name)}</b><small>${esc(c.sub)}</small><span class="was">₹${c.was}</span><span class="save">Save ₹${c.was - c.now}</span></div>
       <span class="now">₹<span data-count="${c.now}">${c.now}</span></span>
-      <a href="#" aria-label="Order ${esc(c.name)} combo" data-wa="Hi MALZ, I would like the ${esc(c.name)} combo offer."><i data-lucide="arrow-right"></i></a>
+      <a href="#" aria-label="Order ${esc(c.name)}" data-wa="Hi MALZ, I would like to order ${esc(c.name)} at the offer price of ₹${c.now}."><i data-lucide="arrow-right"></i></a>
     </div>`).join('');
 
   /* ---------- WhatsApp links ---------- */
@@ -169,8 +175,8 @@
     $$('[data-tilt]:not(.bottle)').forEach(el => {
       el.addEventListener('pointermove', e => {
         const r = el.getBoundingClientRect();
-        const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
-        el.style.transform = `perspective(900px) rotateY(${x * 14}deg) rotateX(${-y * 12}deg)`;
+        const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5, m = +el.dataset.tilt || 1;
+        el.style.transform = `perspective(900px) rotateY(${x * 14 * m}deg) rotateX(${-y * 12 * m}deg)`;
         // Light glare follows the cursor (see .glare-able ::after in main.css)
         el.style.setProperty('--gx', `${(x + .5) * 100}%`);
         el.style.setProperty('--gy', `${(y + .5) * 100}%`);
@@ -196,7 +202,7 @@
 
   /* ---------- Hero particles (rising herbal sparkles) ---------- */
   const cv = $('#fx');
-  if (cv && !reduce) {
+  if (cv && !reduce && !touch) { // phones use the lighter CSS .sparks instead
     const ctx = cv.getContext('2d');
     let W = 0, H = 0, dots = [], run = true;
     const size = () => {

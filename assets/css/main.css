@@ -197,12 +197,6 @@ p{margin:0}
 .prices b{display:block;font:800 26px/1.1 Poppins;color:var(--ink);white-space:nowrap}
 .pcard .btn{margin-top:auto;justify-content:center}
 
-.spot{margin-top:40px;display:grid;grid-template-columns:auto 1fr;gap:clamp(22px,4vw,48px);align-items:center;padding:20px;border-radius:30px;background:var(--ink);color:#fff;overflow:hidden}
-.spot-media{width:clamp(180px,24vw,280px);aspect-ratio:1;border-radius:22px;overflow:hidden;background:#ffd800}
-.spot-media video{width:100%;height:100%;object-fit:cover}
-.spot h3{font-size:clamp(24px,3vw,34px);margin-bottom:10px}
-.spot p{color:#cfe7d7;margin-bottom:20px}
-.spot .kicker{color:var(--g)}
 
 /* Offers */
 .offers{background:var(--g);overflow:hidden}
@@ -221,6 +215,8 @@ p{margin:0}
 .combo .was{position:relative;display:inline-block;color:var(--muted);font-weight:600;margin-top:4px}
 .combo .was::after{content:"";position:absolute;left:-2px;right:-2px;top:52%;height:2px;background:#e04a4a;transform:scaleX(0);transform-origin:0 50%;transition:transform .6s .5s var(--ease)}
 .in .was::after,.combo.in .was::after{transform:scaleX(1)}
+.combo small{display:block;color:var(--muted);font-size:14px}
+.combo .save{display:inline-block;margin:4px 0 0 10px;padding:3px 9px;border-radius:999px;background:#ffe3e0;color:#c0392b;font:700 12px/1.4 Poppins;vertical-align:middle}
 .combo .now{flex:none;font:800 28px/1 Poppins;color:var(--ink-d);background:var(--mint);padding:12px 14px;border-radius:14px;white-space:nowrap}
 .combo a{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--g);color:var(--ink-d);transition:transform .3s}
 .combo a:hover{transform:rotate(-20deg) scale(1.1)}
@@ -285,11 +281,11 @@ p{margin:0}
 .foot-bottom{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;border-top:1px solid rgba(255,255,255,.12);margin-top:40px;padding-top:22px;font-size:14px;color:#9fb3a6}
 
 /* Floating buttons */
-.fab{position:fixed;right:20px;bottom:20px;z-index:40;width:60px;height:60px;border-radius:50%;display:grid;place-items:center;background:var(--g);color:var(--ink-d);box-shadow:0 14px 30px -10px rgba(63,181,101,1)}
+.fab{position:fixed;right:calc(20px + env(safe-area-inset-right));bottom:calc(20px + env(safe-area-inset-bottom));z-index:40;width:60px;height:60px;border-radius:50%;display:grid;place-items:center;background:var(--g);color:var(--ink-d);box-shadow:0 14px 30px -10px rgba(63,181,101,1)}
 .fab svg{width:28px;height:28px}
 .fab::before{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--g);animation:pulse 2s ease-out infinite}
 @keyframes pulse{to{transform:scale(1.7);opacity:0}}
-.totop{position:fixed;right:28px;bottom:92px;z-index:40;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#fff;color:var(--ink);box-shadow:var(--sh);opacity:0;transform:translateY(16px);pointer-events:none;transition:.35s var(--ease)}
+.totop{position:fixed;right:calc(28px + env(safe-area-inset-right));bottom:calc(92px + env(safe-area-inset-bottom));z-index:40;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#fff;color:var(--ink);box-shadow:var(--sh);opacity:0;transform:translateY(16px);pointer-events:none;transition:.35s var(--ease)}
 .show-top .totop{opacity:1;transform:none;pointer-events:auto}
 
 /* Reveal on scroll */
@@ -345,8 +341,6 @@ p{margin:0}
   .chip{font-size:13px;padding:8px 12px}
   .cards,.grid9{grid-template-columns:1fr}
   .rcard{padding:16px 18px}
-  .spot{grid-template-columns:1fr;text-align:left}
-  .spot-media{width:100%}
   .combo{flex-wrap:wrap}
   .combo .txt{flex-basis:calc(100% - 120px)}
   .combo .now{font-size:24px;margin-left:auto}
@@ -455,6 +449,44 @@ p{margin:0}
   .stat{padding:20px 12px}
 }
 
+/* Single product: MALZ Liquid Balm feature card */
+.cards.one{grid-template-columns:1fr;max-width:980px;margin:0 auto}
+.pcard.feature{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(20px,4vw,44px);align-items:center;padding:clamp(16px,3vw,30px)}
+.pcard.feature .pimg{height:clamp(320px,38vw,430px);margin:0}
+.pcard.feature .pimg img{height:clamp(270px,32vw,370px)}
+.pcard.feature .pimg::before{width:62%;height:auto;aspect-ratio:1}
+.pcard.feature .kicker{margin-bottom:10px}
+.pcard.feature h3{font-size:clamp(26px,3vw,36px)}
+.pfeat{list-style:none;padding:0;margin:18px 0 4px;display:grid;gap:10px}
+.pfeat li{display:flex;align-items:center;gap:10px;color:var(--muted-2);font-weight:600}
+.pfeat svg{flex:none;color:var(--g-d)}
+.pcard.feature .btn{width:100%}
+
+/* Light CSS sparkles for touch devices (replaces the canvas there; transform/opacity only) */
+.sparks{display:none;position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.sparks i{position:absolute;bottom:-12px;left:var(--x);width:var(--s);height:var(--s);border-radius:50%;opacity:0;
+  background:radial-gradient(circle,#fff 0 30%,rgba(255,255,255,.45) 45%,rgba(255,255,255,0) 70%);animation:sparkUp var(--t) linear var(--d) infinite}
+.sparks i:nth-child(3n){background:radial-gradient(circle,#b6ff9c 0 30%,rgba(68,232,29,.45) 45%,rgba(68,232,29,0) 70%)}
+.sparks i:nth-child(1){--x:6%;--s:8px;--t:9s;--d:-1s}
+.sparks i:nth-child(2){--x:15%;--s:5px;--t:11s;--d:-6s}
+.sparks i:nth-child(3){--x:24%;--s:9px;--t:10s;--d:-3s}
+.sparks i:nth-child(4){--x:33%;--s:6px;--t:12s;--d:-8s}
+.sparks i:nth-child(5){--x:44%;--s:7px;--t:9.5s;--d:-4s}
+.sparks i:nth-child(6){--x:52%;--s:5px;--t:11.5s;--d:-9s}
+.sparks i:nth-child(7){--x:61%;--s:8px;--t:10.5s;--d:-2s}
+.sparks i:nth-child(8){--x:70%;--s:6px;--t:12.5s;--d:-7s}
+.sparks i:nth-child(9){--x:78%;--s:9px;--t:9s;--d:-5s}
+.sparks i:nth-child(10){--x:86%;--s:5px;--t:11s;--d:-10s}
+.sparks i:nth-child(11){--x:92%;--s:7px;--t:10s;--d:-2.5s}
+.sparks i:nth-child(12){--x:40%;--s:4px;--t:13s;--d:-11s}
+@keyframes sparkUp{0%{transform:translate3d(0,0,0);opacity:0}12%{opacity:.85}50%{transform:translate3d(14px,-45vh,0)}85%{opacity:.6}100%{transform:translate3d(-6px,-92vh,0);opacity:0}}
+
+@media (max-width:860px){
+  .pcard.feature{grid-template-columns:1fr}
+  .pcard.feature .pimg{height:300px}
+  .pcard.feature .pimg img{height:250px}
+}
+
 /* ===================== Touch devices (iOS / Android): smooth scrolling ===================== */
 /* Phones redraw blurred and animated layers on every scroll frame; these are the expensive ones. */
 @media (hover:none),(pointer:coarse){
@@ -474,10 +506,16 @@ p{margin:0}
   .stat::before{display:none}
   /* hover-only lift effects can stick after a tap on touch screens */
   .rcard:hover,.pill:hover,.info-card:hover,.combo:hover,.ingr li:hover{transform:none}
+  /* hero on iPhone/Android: CSS sparkles instead of the canvas, static ring, opacity-only loader exit */
+  .hero-fx{display:none}
+  .sparks{display:block}
+  .ring{animation:none}
+  .loader{transition:opacity .45s ease,visibility 0s .45s;clip-path:none}
+  .loaded .loader{clip-path:none;opacity:0}
 }
 
 @media (prefers-reduced-motion:reduce){
-  .leaves,.blobs{display:none}
+  .leaves,.blobs,.sparks{display:none}
   .mark{background-size:100% 100%}
   *,*::before,*::after{animation:none!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
   .rv,.rv-scale,.hero-title .ch{opacity:1;transform:none}
