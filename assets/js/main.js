@@ -3,6 +3,10 @@
   const IMG = 'assets/img/web/';
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const finePointer = matchMedia('(pointer: fine)').matches;
+  // Phones/tablets: skip scroll-linked effects and run canvas animation at 30 fps (see CSS "Touch devices")
+  const touch = matchMedia('(hover: none), (pointer: coarse)').matches;
+  let lastScrollAt = -1e9;
+  addEventListener('scroll', () => { lastScrollAt = performance.now(); }, { passive: true });
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -118,7 +122,8 @@
   /* ---------- Header, progress, parallax ---------- */
   const prog = $('#progress');
   // Parallax: measure each element once (and on resize) instead of on every scroll frame
-  const par = $$('[data-par]').map(el => ({ el, k: +el.dataset.par, top: 0, h: 0 }));
+  // (off on touch devices: scroll-linked transforms fight the native momentum scroll on iOS/Android)
+  const par = touch ? [] : $$('[data-par]').map(el => ({ el, k: +el.dataset.par, top: 0, h: 0 }));
   let docH = 0;
   const measure = () => {
     docH = document.documentElement.scrollHeight - innerHeight;
@@ -195,9 +200,9 @@
     const ctx = cv.getContext('2d');
     let W = 0, H = 0, dots = [], run = true;
     const size = () => {
-      const d = Math.min(devicePixelRatio || 1, 2);
+      const d = Math.min(devicePixelRatio || 1, touch ? 1.5 : 2);
       W = cv.clientWidth; H = cv.clientHeight; cv.width = W * d; cv.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0);
-      const n = Math.round(Math.min(70, W / 18));
+      const n = Math.round(touch ? Math.min(26, W / 22) : Math.min(70, W / 18));
       dots = Array.from({ length: n }, () => mk(true));
     };
     const mk = init => ({
@@ -214,23 +219,28 @@
       g.fillStyle = rg; g.fillRect(0, 0, R * 2, R * 2);
       sprites[c] = s;
     }
-    const frame = () => {
+    // Time-based motion (same speed at any frame rate); 30 fps and paused mid-scroll on touch devices
+    const FRAME_MS = touch ? 1000 / 30 : 0;
+    let last = 0;
+    const frame = now => {
       if (!run) return;
+      requestAnimationFrame(frame);
+      if (!now || now - last < FRAME_MS - 2 || (touch && now - lastScrollAt < 160)) { if (!now) last = performance.now(); return; }
+      const k = Math.min((now - last) / 16.7, 3); last = now;
       ctx.clearRect(0, 0, W, H);
       for (const p of dots) {
-        p.y -= p.v; p.s += .02; p.x += Math.sin(p.s) * .35;
+        p.y -= p.v * k; p.s += .02 * k; p.x += Math.sin(p.s) * .35 * k;
         if (p.y < -10) Object.assign(p, mk(false));
         const d = p.r * 4.6; // sprite core is ~22% of its size, matching the old dot radius + glow
         ctx.globalAlpha = p.a * (.6 + .4 * Math.sin(p.s * 2));
         ctx.drawImage(sprites[p.c], p.x - d, p.y - d, d * 2, d * 2);
       }
       ctx.globalAlpha = 1;
-      requestAnimationFrame(frame);
     };
-    const fxObs = new IntersectionObserver(([e]) => { const was = run; run = e.isIntersecting; if (run && !was) frame(); });
+    const fxObs = new IntersectionObserver(([e]) => { const was = run; run = e.isIntersecting; if (run && !was) requestAnimationFrame(frame); });
     fxObs.observe(cv);
     const fxRO = new ResizeObserver(size); fxRO.observe(cv);
-    size(); frame();
+    size(); requestAnimationFrame(frame);
   }
 
   /* ---------- Kids dropper counter ---------- */
@@ -248,9 +258,15 @@
       f.referrerPolicy = 'no-referrer-when-downgrade'; map.appendChild(f);
     } else if (t.tagName === 'VIDEO') { t.preload = 'auto'; t.play().catch(() => {}); }
     lazyObs.unobserve(t);
-  }), { rootMargin: '300px' });
+  }), { rootMargin: touch ? '0px' : '300px' }); // phones: load the heavy map only when it's actually on screen
   lazyObs.observe(map);
   $$('video').forEach(v => { if (reduce) v.removeAttribute('autoplay'); else lazyObs.observe(v); });
+  // Pause the promo video while it's off screen (saves decoding work and battery on phones)
+  const vidObs = new IntersectionObserver(es => es.forEach(e => {
+    const v = e.target;
+    if (e.isIntersecting) { if (v.preload === 'auto' && !reduce) v.play().catch(() => {}); } else if (!v.paused) v.pause();
+  }));
+  $$('video').forEach(v => vidObs.observe(v));
 
   $('#yr').textContent = new Date().getFullYear();
 

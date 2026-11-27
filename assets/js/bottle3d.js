@@ -11,6 +11,10 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 const stage = document.querySelector('.stage');
 const photo = document.querySelector('.bottle img');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Phones and tablets (no hover / coarse pointer) and low-end devices get a lighter render
+const TOUCH = matchMedia('(hover: none), (pointer: coarse)').matches;
+// (deviceMemory is Chrome/Android only; Safari doesn't report it, so iPhones aren't misclassified)
+const LOW_END = (navigator.deviceMemory || 8) <= 3 || (navigator.hardwareConcurrency || 8) <= 2;
 
 /* ---------- Proportions (1 unit = outer width of the glass), measured from the photos ---------- */
 const BODY_H = 2.87;                  // glass body height
@@ -27,8 +31,9 @@ async function init() {
   canvas.className = 'bottle3d';
   canvas.setAttribute('aria-hidden', 'true');
 
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, premultipliedAlpha: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5)); // sharp enough, much cheaper than 2x on retina
+  // Phones/tablets and low-end devices get fewer pixels; desktop stays at up to 1.5x
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: !LOW_END, alpha: true, premultipliedAlpha: true, powerPreference: TOUCH ? 'low-power' : 'default' });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, LOW_END ? 1 : TOUCH ? 1.25 : 1.5));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.NoToneMapping;
 
@@ -39,6 +44,7 @@ async function init() {
   await Promise.all(['700 80px Poppins', '800 80px Poppins', '600 40px Poppins'].map(f => document.fonts.load(f))).catch(() => {});
   const logo = await loadImage('assets/img/web/logo.webp').catch(() => null);
   const tex = c => {
+    if (TOUCH) c = downscale(c, 640); // ~2.5x less texture memory and a faster upload on phones
     const t = new THREE.CanvasTexture(c);
     t.colorSpace = THREE.SRGBColorSpace;
     t.anisotropy = renderer.capabilities.getMaxAnisotropy();
@@ -84,7 +90,7 @@ async function init() {
   /* --- Labels: paper stuck to the front and back faces (white backing shows through the glass) --- */
   const labelGeo = new THREE.PlaneGeometry(LABEL_W, LABEL_H);
   const labelY = LABEL_TOP - LABEL_H / 2;
-  const paper = map => new THREE.MeshPhysicalMaterial({ map, roughness: 0.5, clearcoat: 0.35, clearcoatRoughness: 0.35, envMapIntensity: 0.42 });
+  const paper = map => new THREE.MeshPhysicalMaterial({ map, roughness: 0.5, clearcoat: TOUCH ? 0 : 0.35, clearcoatRoughness: 0.35, envMapIntensity: 0.42 });
   const backing = new THREE.MeshStandardMaterial({ color: 0xe9ece8, roughness: 0.9, side: THREE.BackSide });
   for (const [map, rot] of [[frontTex, 0], [backTex, Math.PI]]) {
     const face = new THREE.Group();
@@ -158,6 +164,7 @@ async function init() {
   canvas.addEventListener('pointerup', end);
   canvas.addEventListener('pointercancel', end);
   document.querySelector('.hero')?.addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse') return; // a finger scrolling the page shouldn't tilt the bottle
     tiltTo.y = (e.clientX / innerWidth - 0.5) * 0.5;
     tiltTo.x = (e.clientY / innerHeight - 0.5) * 0.3;
   });
@@ -165,7 +172,16 @@ async function init() {
   /* --- Loop (paused when the hero is off screen) --- */
   let visible = true, raf = 0, prev = performance.now();
   const autoSpeed = reduce ? 0 : 0.35;
+  // On touch devices: draw at 30 fps, and hold the frame while the page is being scrolled,
+  // so the GPU and main thread are free for smooth scrolling. Full rate while dragging the bottle.
+  const FRAME_MS = TOUCH || LOW_END ? 1000 / 30 : 0;
+  let lastScroll = -1e9;
+  if (TOUCH) addEventListener('scroll', () => { lastScroll = performance.now(); }, { passive: true });
   const loop = now => {
+    if (!dragging && (now - prev < FRAME_MS - 2 || now - lastScroll < 160)) {
+      raf = visible ? requestAnimationFrame(loop) : 0;
+      return;
+    }
     const dt = Math.min((now - prev) / 1000, 0.05); prev = now;
     const t = now / 1000;
     if (!dragging) {
@@ -188,6 +204,9 @@ async function init() {
     visible = en.isIntersecting;
     if (visible && !raf) { prev = performance.now(); raf = requestAnimationFrame(loop); }
   }).observe(stage);
+
+  // Compile shaders off the main thread where supported, so the first frames don't stutter
+  if (renderer.compileAsync) await renderer.compileAsync(scene, camera).catch(() => {});
 
   // Swap in the 3D bottle once it has rendered a frame
   stage.insertBefore(canvas, stage.querySelector('.chip'));
@@ -449,6 +468,15 @@ function starPath(g, x, y, R, inner) {
     g.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r);
   }
   g.closePath();
+}
+
+function downscale(src, w) {
+  const c = document.createElement('canvas');
+  c.width = w; c.height = Math.round(src.height * w / src.width);
+  const g = c.getContext('2d');
+  g.imageSmoothingQuality = 'high';
+  g.drawImage(src, 0, 0, c.width, c.height);
+  return c;
 }
 
 function loadImage(src) {
