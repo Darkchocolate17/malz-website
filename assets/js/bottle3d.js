@@ -146,12 +146,22 @@ async function init() {
   new ResizeObserver(fit).observe(stage);
   fit();
 
+  /* --- Phones/tablets: the bottle is drawn only when it moves ---
+     Desktop: idle auto-spin + float. Touch: one short intro turn, then it holds still and the
+     GPU does no work at all until the visitor drags it (which spins it with a natural glide). */
+  const STILL = TOUCH;
+  const autoSpeed = reduce || STILL ? 0 : 0.35;
+  const settle = STILL ? 2.5 : 1.5; // how fast a flick slows down (per second)
+
   /* --- Interaction: drag to spin (with inertia), cursor tilts --- */
-  let spin = -0.35, vel = reduce ? 0 : 0.35, dragging = false, lastX = 0, lastT = 0;
+  let spin = -0.35, vel = reduce ? 0 : STILL ? 1.6 : 0.35, dragging = false, lastX = 0, lastT = 0;
   const tilt = { x: 0, y: 0 }, tiltTo = { x: 0, y: 0 };
+  let hint = null;
   canvas.addEventListener('pointerdown', e => {
     dragging = true; lastX = e.clientX; lastT = performance.now(); vel = 0;
     canvas.setPointerCapture(e.pointerId); canvas.classList.add('grabbing');
+    if (hint) { hint.classList.add('gone'); hint = null; }
+    wake();
   });
   canvas.addEventListener('pointermove', e => {
     if (!dragging) return;
@@ -169,41 +179,39 @@ async function init() {
     tiltTo.x = (e.clientY / innerHeight - 0.5) * 0.3;
   });
 
-  /* --- Loop (paused when the hero is off screen) --- */
+  /* --- Loop (paused when the hero is off screen; on touch, stops entirely once the bottle is still) --- */
   let visible = true, raf = 0, prev = performance.now();
-  const autoSpeed = reduce ? 0 : 0.35;
-  // On touch devices: draw at 30 fps, and hold the frame while the page is being scrolled,
-  // so the GPU and main thread are free for smooth scrolling. Full rate while dragging the bottle.
-  const FRAME_MS = TOUCH || LOW_END ? 1000 / 30 : 0;
-  let lastScroll = -1e9;
-  if (TOUCH) addEventListener('scroll', () => { lastScroll = performance.now(); }, { passive: true });
+  // Low-end desktops: 30 fps cap for the idle spin. Touch devices don't need it: they only draw while moving.
+  const FRAME_MS = LOW_END && !STILL ? 1000 / 30 : 0;
+  const wake = () => { if (!raf && visible) { prev = performance.now(); raf = requestAnimationFrame(loop); } };
   const loop = now => {
-    if (!dragging && (now - prev < FRAME_MS - 2 || now - lastScroll < 160)) {
-      raf = visible ? requestAnimationFrame(loop) : 0;
-      return;
-    }
+    if (!dragging && now - prev < FRAME_MS - 2) { raf = visible ? requestAnimationFrame(loop) : 0; return; }
     const dt = Math.min((now - prev) / 1000, 0.05); prev = now;
     const t = now / 1000;
     if (!dragging) {
-      vel += (autoSpeed - vel) * Math.min(dt * 1.5, 1); // ease back to the idle spin
+      vel += (autoSpeed - vel) * Math.min(dt * settle, 1); // ease back to the idle spin (0 on touch)
       spin += vel * dt;
     }
     tilt.x += (tiltTo.x - tilt.x) * 0.08;
     tilt.y += (tiltTo.y - tilt.y) * 0.08;
-    const bob = reduce ? 0 : Math.sin(t * 1.25);
+    const bob = reduce || STILL ? 0 : Math.sin(t * 1.25);
     bottle.rotation.y = spin + tilt.y;
     rig.rotation.x = tilt.x;
-    rig.rotation.z = reduce ? 0 : Math.sin(t * 0.8) * 0.04 - tilt.y * 0.12;
+    rig.rotation.z = reduce || STILL ? 0 : Math.sin(t * 0.8) * 0.04 - tilt.y * 0.12;
     rig.position.y = 0.1 + bob * 0.13;
     shadow.scale.setScalar(1 - bob * 0.12);
     shadow.material.opacity = 0.9 - bob * 0.2;
     renderer.render(scene, camera);
+    // Touch: once the flick has died down, stop the loop; nothing is drawn until the next drag
+    if (STILL && !dragging && Math.abs(vel) < 0.02) { raf = 0; return; }
     raf = visible ? requestAnimationFrame(loop) : 0;
   };
   new IntersectionObserver(([en]) => {
     visible = en.isIntersecting;
-    if (visible && !raf) { prev = performance.now(); raf = requestAnimationFrame(loop); }
+    if (visible && !STILL) wake();
   }).observe(stage);
+  // A still bottle still needs one fresh frame after the canvas is resized (rotation, address bar)
+  if (STILL) new ResizeObserver(() => { if (!raf) renderer.render(scene, camera); }).observe(stage);
 
   // Compile shaders off the main thread where supported, so the first frames don't stutter
   if (renderer.compileAsync) await renderer.compileAsync(scene, camera).catch(() => {});
@@ -212,6 +220,13 @@ async function init() {
   stage.insertBefore(canvas, stage.querySelector('.chip'));
   renderer.render(scene, camera);
   stage.classList.add('is-3d');
+  if (STILL) {
+    hint = document.createElement('span');
+    hint.className = 'spin-hint';
+    hint.setAttribute('aria-hidden', 'true');
+    hint.innerHTML = '<b>‹</b>Drag to spin<b>›</b>';
+    stage.insertBefore(hint, stage.querySelector('.chip'));
+  }
   raf = requestAnimationFrame(loop);
 }
 

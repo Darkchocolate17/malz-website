@@ -159,12 +159,14 @@ p{margin:0}
 .kids-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(32px,6vw,80px);align-items:center;position:relative}
 .kids h2{margin-bottom:30px}
 .drip{position:relative;height:470px;max-width:420px;width:100%;margin:0 auto}
-.drip-bottle{position:absolute;left:50%;top:0;height:170px;width:auto;transform-origin:50% 50%;translate:-50% 0;rotate:178deg;filter:drop-shadow(0 12px 18px rgba(0,0,0,.4));animation:tilt 2.8s ease-in-out infinite}
+.drip-bottle{position:absolute;left:50%;top:0;height:170px;width:51px;overflow:visible;transform-origin:50% 50%;translate:-50% 0;rotate:178deg;filter:drop-shadow(0 12px 18px rgba(0,0,0,.4));animation:tilt 2.8s ease-in-out infinite}
 @keyframes tilt{0%,100%{rotate:172deg}45%,60%{rotate:182deg}}
 .drop{position:absolute;left:50%;top:166px;width:16px;height:22px;margin-left:-8px;background:radial-gradient(circle at 35% 35%,#e6fbff,#7cd3ef 55%,#2fa3d0);border-radius:50% 50% 50% 50%/60% 60% 40% 40%;opacity:0;animation:fall 2.8s cubic-bezier(.55,0,1,.45) infinite}
 .drop.d2{animation-delay:1.4s}
 @keyframes fall{0%,40%{opacity:0;transform:translateY(-14px) scale(.4)}48%{opacity:1;transform:translateY(0) scale(1)}78%{opacity:1;transform:translateY(118px) scale(1,1.15)}84%,100%{opacity:0;transform:translateY(124px) scale(1.6,.3)}}
 .bowl{position:absolute;left:50%;bottom:40px;width:300px;translate:-50% 0;overflow:visible}
+/* the silver cap, taken off and set down in front of the bowl */
+.drip-cap{position:absolute;left:calc(50% + 64px);bottom:34px;width:64px;height:auto;rotate:-6deg;z-index:2;filter:drop-shadow(0 4px 4px rgba(0,0,0,.3))}
 .ripple{fill:none;stroke:#7cd3ef;stroke-width:2;transform-origin:130px 42px;opacity:0;animation:ripple 2.8s ease-out infinite}
 .ripple.r2{animation-delay:1.4s}
 @keyframes ripple{0%,80%{opacity:0;transform:scale(.3)}84%{opacity:1}100%{opacity:0;transform:scale(3.6)}}
@@ -307,6 +309,16 @@ p{margin:0}
 .stage.is-3d .bottle,.stage.wants-3d .bottle{visibility:hidden}
 .bottle3d{animation:bottleIn .8s var(--ease) both}
 @keyframes bottleIn{from{opacity:0;transform:translateY(24px) scale(.96)}to{opacity:1;transform:none}}
+/* "Drag to spin" pill under the bottle on touch devices (added by bottle3d.js; fades after the first drag) */
+.spin-hint{position:absolute;left:50%;bottom:-6px;translate:-50% 0;display:flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;
+  background:rgba(255,255,255,.92);color:var(--ink);font:600 12.5px/1 Poppins;box-shadow:0 8px 20px -10px rgba(0,0,0,.45);pointer-events:none;
+  animation:hintIn .6s var(--ease) 1.4s both;transition:opacity .4s}
+.spin-hint b{color:var(--g-d);font-size:16px;line-height:1;display:inline-block;animation:hintNudge 1.6s ease-in-out 2s 3}
+.spin-hint b:last-child{animation-name:hintNudgeR}
+.spin-hint.gone{opacity:0}
+@keyframes hintIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes hintNudge{50%{transform:translateX(-4px)}}
+@keyframes hintNudgeR{50%{transform:translateX(4px)}}
 
 /* Moving light glare on tilting cards and the offer poster */
 .pcard::after,.poster::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .4s;

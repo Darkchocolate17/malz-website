@@ -178,7 +178,43 @@
 <section class="band kids" id="kids">
   <div class="wrap kids-grid">
     <div class="drip rv-scale" aria-hidden="true">
-      <img class="drip-bottle" src="assets/img/web/balm.webp" alt="" width="122" height="509">
+      <svg class="drip-bottle" viewBox="0 0 60 200" aria-hidden="true">
+        <defs>
+          <linearGradient id="kb-glass" x1="0" x2="1"><stop offset="0" stop-color="#e9f6f1" stop-opacity=".75"/><stop offset=".5" stop-color="#ffffff" stop-opacity=".35"/><stop offset="1" stop-color="#cfe3dc" stop-opacity=".7"/></linearGradient>
+          <linearGradient id="kb-steel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#b9c2c7"/><stop offset="1" stop-color="#6d777c"/></linearGradient>
+          <linearGradient id="kb-blue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe4f3" stop-opacity="0"/><stop offset=".45" stop-color="#bfe4f3"/><stop offset="1" stop-color="#3aa9e0"/></linearGradient>
+          <clipPath id="kb-label"><rect x="9.2" y="57" width="41.6" height="136"/></clipPath>
+        </defs>
+        <!-- roller-ball fitment and glass neck (cap removed) -->
+        <circle cx="30" cy="11" r="7" fill="url(#kb-steel)"/>
+        <path d="M19 16h22l-1.5 13h-19z" fill="#f4f6f5" stroke="#cfd6d3" stroke-width=".8"/>
+        <rect x="18" y="28" width="24" height="17" rx="2" fill="url(#kb-glass)" stroke="#ffffff" stroke-opacity=".8" stroke-width=".8"/>
+        <path d="M18.5 32.5h23M18.5 36.5h23M18.5 40.5h23" stroke="#ffffff" stroke-opacity=".55" stroke-width=".9"/>
+        <!-- square glass body, liquid inside -->
+        <rect x="4" y="44" width="52" height="150" rx="6" fill="url(#kb-glass)" stroke="#ffffff" stroke-opacity=".85" stroke-width="1.2"/>
+        <rect x="8.5" y="52" width="43" height="138" rx="4" fill="#eef5da" fill-opacity=".35"/>
+        <!-- front label -->
+        <rect x="9.2" y="57" width="41.6" height="136" fill="#f7f8f6"/>
+        <g clip-path="url(#kb-label)">
+          <rect x="9" y="58" width="42" height="2.6" fill="#1f9ad6"/><rect x="9" y="61.3" width="42" height="3.6" fill="#8cc63f"/>
+          <circle cx="30" cy="150" r="17" fill="url(#kb-blue)"/>
+          <rect x="9" y="185.8" width="42" height="2.6" fill="#8cc63f"/><rect x="9" y="189.2" width="42" height="3.8" fill="#1f9ad6"/>
+        </g>
+        <polygon points="30,98 32.1,104.1 38.6,104.2 33.4,108.1 35.3,114.3 30,110.6 24.7,114.3 26.6,108.1 21.4,104.2 27.9,104.1" fill="#7dbb35" stroke="#21409a" stroke-width=".7" stroke-linejoin="round"/>
+        <text x="30" y="126" text-anchor="middle" font-family="Poppins,Arial,sans-serif" font-weight="800" font-size="9.5" fill="#22409c" letter-spacing=".3">MALZ</text>
+        <text x="30" y="133" text-anchor="middle" font-family="Poppins,Arial,sans-serif" font-weight="700" font-size="4.6" fill="#f2e42c" stroke="#3d3a0c" stroke-width=".35" paint-order="stroke">Liquid Balm</text>
+        <text x="30" y="181" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="3.8" fill="#1d1f21">7ml.Approx</text>
+        <!-- glass highlight -->
+        <rect x="5.6" y="47" width="2" height="143" rx="1" fill="#ffffff" opacity=".55"/>
+      </svg>
+      <svg class="drip-cap" viewBox="0 0 72 46" aria-hidden="true">
+        <defs><linearGradient id="kb-cap" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbfcfc"/><stop offset=".3" stop-color="#aab3b8"/><stop offset=".55" stop-color="#f1f4f5"/><stop offset=".8" stop-color="#8c969b"/><stop offset="1" stop-color="#c9d0d3"/></linearGradient></defs>
+        <ellipse cx="36" cy="42" rx="32" ry="3.5" fill="#000" opacity=".35"/>
+        <rect x="3" y="4" width="58" height="34" rx="6" fill="url(#kb-cap)"/>
+        <path d="M47 4.5v33M51.5 4.5v33" stroke="#000" stroke-opacity=".18" stroke-width="1.2"/>
+        <ellipse cx="61" cy="21" rx="5" ry="16.6" fill="#3b4246"/>
+        <ellipse cx="61.8" cy="21" rx="3.4" ry="14.2" fill="#22282b"/>
+      </svg>
       <span class="drop d1"></span><span class="drop d2"></span>
       <svg class="bowl" viewBox="0 0 260 150">
         <ellipse class="ripple r1" cx="130" cy="42" rx="20" ry="5"/>
